@@ -1,18 +1,14 @@
 { config, pkgs, lib, ... }:
 
 let
-  # Workaround for OpenJDK 25 + JavaFX build issue
-  # https://github.com/NixOS/nixpkgs/issues/412283#issuecomment-3325887652
-  jdk25WithJFX = pkgs.jdk25.overrideAttrs (previous: {
-    enableJavaFX = true;
-    nativeBuildInputs = previous.nativeBuildInputs ++ [ pkgs.makeWrapper ];
-    postFixup = ''
-      wrapProgram $out/bin/java \
-        --add-flags "--upgrade-module-path ${lib.getLib pkgs.openjfx25}/lib"
-      wrapProgram $out/bin/javac \
-        --add-flags "--upgrade-module-path ${lib.getLib pkgs.openjfx25}/lib"
-    '';
-  });
+  # Building jdk25 from source with enableJavaFX fails
+  # (https://github.com/NixOS/nixpkgs/issues/412283, still open). Zulu ships
+  # a prebuilt JDK+JavaFX binary, so it sidesteps that build and its native
+  # libs are autoPatchelf'd against nixpkgs, so no LD_LIBRARY_PATH needed.
+  # Tools relying on javafx (e.g. morse) must exclude their own
+  # org.openjfx/javafx-* deps and add `--add-modules javafx.controls,...`
+  # so they use this JDK's bundled modules instead of unpatched Maven jars.
+  jdk25WithJFX = pkgs.zulu25.override { enableJavaFX = true; };
 in
 {
   home.packages =
