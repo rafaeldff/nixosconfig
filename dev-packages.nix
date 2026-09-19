@@ -25,7 +25,9 @@
     awscli
     github-cli
 
-    (clojure.override {jdk = pkgs.jdk11;})
+    # clojure itself comes from home/dev-packages.nix (home-manager), which
+    # uses a JDK with JavaFX support for morse; keeping it here too would
+    # install a second, conflicting clojure binary.
     leiningen
 
     #clj-kondo
