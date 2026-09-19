@@ -10,7 +10,7 @@
     # dev
     #python2
     gitFull
-    openjdk11
+    openjdk25
     maven
     visualvm
     jetbrains.idea
