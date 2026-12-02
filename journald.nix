@@ -4,7 +4,7 @@
 
 
 {
-  services.journald.extraConfig = "SystemKeepFree=10G";
+  services.journald.settings.Journal.SystemKeepFree = "10G";
 
 
 

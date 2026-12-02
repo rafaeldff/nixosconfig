@@ -12,5 +12,5 @@
 
   programs.bash.bashrcExtra = builtins.readFile ./secrets-functions.sh;
 
-  programs.zsh.initExtra = builtins.readFile ./secrets-functions.sh;
+  programs.zsh.initContent = builtins.readFile ./secrets-functions.sh;
 }

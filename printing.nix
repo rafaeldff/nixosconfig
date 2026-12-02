@@ -33,7 +33,7 @@
   hardware.sane.extraBackends = [ pkgs.sane-airscan ];
   users.users.rafael.extraGroups = [ "scanner" "lp" ];
 
-  environment.systemPackages = [ pkgs.xsane pkgs.cups ];
+  environment.systemPackages = [ pkgs.simple-scan pkgs.cups ];
 
   # ensure-printers runs early and fails if the printer isn't reachable yet.
   # Wait for network-online and retry on failure so BrotherManual gets created.

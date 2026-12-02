@@ -22,7 +22,6 @@
       #};
     #}))
     # mat
-    awscli
     github-cli
 
     # clojure itself comes from home/dev-packages.nix (home-manager), which
