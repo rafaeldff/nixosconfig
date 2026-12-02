@@ -20,6 +20,8 @@
     wdisplays # tool to configure displays
     kanshi # set up display profiles
     libnotify # enable notify-send for showing messages
+    imagemagick # ~/bin/wallpaper: re-encodes downloaded wallpapers
+    bubblewrap # ~/bin/wallpaper: sandbox for the re-encode step
   ];
 }
 

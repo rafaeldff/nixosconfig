@@ -102,6 +102,23 @@ in
     wantedBy = [ "sway-session.target" ];
   };
 
+  # Rotate wallpapers hourly from the local cache (~/bin/wallpaper, from homedir).
+  # Fill the cache with `wallpaper fetch`; this only picks from what's on disk.
+  systemd.user.services.wallpaper = {
+    description = "Rotate sway wallpaper from local cache";
+    path = [ config.programs.sway.package ] ++ (with pkgs; [ bash jq gawk libnotify ]);
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "%h/bin/wallpaper next";
+    };
+  };
+  systemd.user.timers.wallpaper = {
+    description = "Rotate sway wallpaper hourly";
+    partOf = [ "sway-session.target" ];
+    wantedBy = [ "sway-session.target" ];
+    timerConfig.OnCalendar = "hourly";
+  };
+
   # Enable blueman for Bluetooth management
   services.blueman.enable = true;
 }
