@@ -9,7 +9,6 @@ in
     google-cloud-sdk
     cfssl
     kubernetes
-    minikube
   ];
 
 }

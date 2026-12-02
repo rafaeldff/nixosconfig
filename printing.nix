@@ -17,7 +17,11 @@
   # Set a static DHCP lease on the router for 192.168.1.54.
   hardware.printers.ensurePrinters = [{
     name = "BrotherManual";
-    model = "everywhere";
+    # brlaser (in services.printing.drivers) rather than driverless "everywhere":
+    # since NixOS 26.11 the queue is set up in cups.service's postStart, and
+    # "everywhere" queries the printer there, so CUPS failed to start whenever
+    # the printer was unreachable.
+    model = "drv:///brlaser.drv/brl2710w.ppd";
     deviceUri = "ipp://192.168.1.54/ipp/print";
     description = "Brother MFC-L2710DW";
   }];
@@ -34,17 +38,6 @@
   users.users.rafael.extraGroups = [ "scanner" "lp" ];
 
   environment.systemPackages = [ pkgs.simple-scan pkgs.cups ];
-
-  # ensure-printers runs early and fails if the printer isn't reachable yet.
-  # Wait for network-online and retry on failure so BrotherManual gets created.
-  systemd.services.ensure-printers = {
-    after = [ "network-online.target" ];
-    wants = [ "network-online.target" ];
-    serviceConfig = {
-      Restart = "on-failure";
-      RestartSec = "30s";
-    };
-  };
 
   hardware.sane.brscan5 = {
     enable = true;
