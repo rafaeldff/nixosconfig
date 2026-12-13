@@ -92,10 +92,23 @@
       RUNTIME_PM_ON_BAT = "auto";
       # Apple Magic Trackpad 2: autosuspend prevents cursor movement after
       # a few seconds of inactivity (requires a click to wake).
-      USB_AUTOSUSPEND_DISABLE_ON_AC = "05ac:0265";
-      USB_AUTOSUSPEND_DISABLE_ON_BAT = "05ac:0265";
+      USB_DENYLIST = "05ac:0265";
     };
   };
+
+  # Keep the Magic Trackpad 2 out of USB autosuspend. The udev rule covers
+  # hotplug (e.g. via the dock); the powertop postStart undoes --auto-tune,
+  # which otherwise re-enables autosuspend on every USB device at boot.
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="05ac", ATTR{idProduct}=="0265", TEST=="power/control", ATTR{power/control}="on"
+  '';
+  systemd.services.powertop.postStart = ''
+    for d in /sys/bus/usb/devices/*; do
+      if [ "$(cat $d/idVendor 2>/dev/null):$(cat $d/idProduct 2>/dev/null)" = "05ac:0265" ]; then
+        echo on > $d/power/control
+      fi
+    done
+  '';
 
   services.fwupd.enable = true;
 
